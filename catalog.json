@@ -1,0 +1,366 @@
+{
+  "esm8": {
+    "name": "ESM-2 · 8M",
+    "kind": "esm",
+    "note": "Start here on CPU. Explore masked residues, individual attention heads, MLP activations and the trained contact head. Choose MolCrawl for causal next tokens.",
+    "repo": "biohub/esm2_t6_8M_UR50D",
+    "rev": "c731040fcd8d73dceaa04b0a8e6329b345b0f5df",
+    "weights": "model.safetensors",
+    "size": 31384292,
+    "tok": "vocab.txt",
+    "sha256": {
+      "config.json": "facb9355e8252149f6f99dff5fd1e32e890c3c655362b261d0c81cd6b5839c85",
+      "vocab.txt": "0b82cc0a7c7cf9e567b1e5892d793285b9fbae822c964ca48696f7db44598e03",
+      "model.safetensors": "24c5fa474c48f3b754b86efe752d5f189d2bcd88190fa2270fc92b2ef3034189"
+    },
+    "depth": 6,
+    "width": 320,
+    "heads": 20,
+    "ff": 1280,
+    "limit": 512
+  },
+  "gpt": {
+    "name": "MolCrawl · GPT-2",
+    "kind": "gpt",
+    "note": "Causal protein decoder. Trace the next token after any residue, using only the prefix through that site. One amino acid per token.",
+    "repo": "kojima-lab/molcrawl-protein-sequence-gpt2-small",
+    "rev": "789e18e3eb059f05062b561a9a2d35505fd5dcb1",
+    "weights": "model.safetensors",
+    "size": 343486080,
+    "tok": "tokenizer.json",
+    "sha256": {
+      "config.json": "ade1fdfb5fd5d3a5387371a83c4db63d48a87e5b33f69ec69dd8a3c09ce6f1db",
+      "tokenizer.json": "8d3447b278176e65fb3ef0224472927bf5fee3be46ea2bd77fad0111423cee1f",
+      "model.safetensors": "02ca0523e18d593efc7e0776dc58d22fd27f866571d7c3ef3ed0677ef1abf040"
+    },
+    "depth": 12,
+    "width": 768,
+    "heads": 12,
+    "ff": 3072,
+    "limit": 512,
+    "causal": true
+  },
+  "protgpt3_base": {
+    "name": "ProtGPT3 · 112M Base",
+    "kind": "mixtral",
+    "causal": true,
+    "dirTokens": [
+      "1",
+      "2"
+    ],
+    "experts": 8,
+    "expertsPerTok": 2,
+    "note": "Base checkpoint for comparison with the DPO model. Use the same input, order, site and temperature when comparing distributions.",
+    "repo": "AI4PD/ProtGPT3-112M",
+    "rev": "49689e760955993b9e6b6ce944616084d0221e5d",
+    "weights": "model.safetensors",
+    "size": 218281024,
+    "tok": "tokenizer.json",
+    "depth": 8,
+    "width": 512,
+    "heads": 8,
+    "ff": 1024,
+    "limit": 512,
+    "sha256": {
+      "config.json": "428e48d3b87a3d2f20cb989141396baa30e7b1ce775b3852eb6a9523af3bf76b",
+      "tokenizer.json": "15f4241f5a58ef00765da94a15b83528c851940e9d1bb5958d465f6473d8b4f2",
+      "model.safetensors": "9b842055ba8a68f699396cc5883e9fcfc21db945b51462b24f76ecd5c0125640"
+    }
+  },
+  "protgpt3_dpo": {
+    "name": "ProtGPT3 · 112M DPO",
+    "kind": "mixtral",
+    "causal": true,
+    "dirTokens": [
+      "1",
+      "2"
+    ],
+    "experts": 8,
+    "expertsPerTok": 2,
+    "note": "Causal mixture of experts. Two of eight experts receive nonzero routing weights at each position. The direction token follows BOS.",
+    "repo": "AI4PD/ProtGPT3-112M-dpo",
+    "rev": "147a13fb01359541a5ef534ee41b18c60cc0890a",
+    "weights": "model.safetensors",
+    "size": 218281024,
+    "tok": "tokenizer.json",
+    "depth": 8,
+    "width": 512,
+    "heads": 8,
+    "ff": 1024,
+    "limit": 512,
+    "sha256": {
+      "config.json": "d4e485dae1754aa6d6be613822773a4fa507249c996062c10f8ea122bce224eb",
+      "tokenizer.json": "15f4241f5a58ef00765da94a15b83528c851940e9d1bb5958d465f6473d8b4f2",
+      "model.safetensors": "bfbe4e6af1a5b4b4117368bef55247f61cc67af3cf6131919b24545dd017f0a8"
+    }
+  },
+  "rita_s": {
+    "name": "RITA · Small 85M",
+    "kind": "rita",
+    "causal": true,
+    "note": "Dense autoregressive model with 12 blocks and split-half rotary positions. A boundary token precedes the chain. X is outside this vocabulary.",
+    "repo": "lightonai/RITA_s",
+    "rev": "818eb05afad820ba5fd6485b224559932eccd01f",
+    "weights": "model.safetensors",
+    "size": 170215792,
+    "tok": "tokenizer.json",
+    "depth": 12,
+    "width": 768,
+    "heads": 12,
+    "ff": 3072,
+    "limit": 512,
+    "sha256": {
+      "config.json": "336779ba0a572f144ea963bc985a64e5ac6f279cbb9a668034e373e3600ecba7",
+      "tokenizer.json": "f62c1765bbc36fc09555d1b37113692491f41d12813454efa856e7c254f3414c",
+      "model.safetensors": "bbd9e8b24e7357bf817caa8a14385faaa1a794aa4eb45ebc6878593b499cbd1c"
+    },
+    "noX": true
+  },
+  "rita_m": {
+    "name": "RITA · Medium 300M",
+    "kind": "rita",
+    "causal": true,
+    "note": "Dense 24-block RITA decoder. This checkpoint has no X token. Uses the same boundary convention as the small model.",
+    "repo": "lightonai/RITA_m",
+    "rev": "d819157a3a96d278500232b2cbb2a02d9646bcf6",
+    "weights": "model.safetensors",
+    "size": 604777832,
+    "tok": "tokenizer.json",
+    "depth": 24,
+    "width": 1024,
+    "heads": 16,
+    "ff": 4096,
+    "limit": 512,
+    "sha256": {
+      "config.json": "55aa5b75d060618f98afdda4350055954507b469eb9bbe821b8be321cd87941f",
+      "tokenizer.json": "f62c1765bbc36fc09555d1b37113692491f41d12813454efa856e7c254f3414c",
+      "model.safetensors": "7690b980c6596f6c48c3808ad642f8c529930ff9c46b0a8566ff4c7b8ba2da0d"
+    },
+    "noX": true
+  },
+  "progen2_s": {
+    "name": "ProGen2 · Small 151M",
+    "kind": "progen",
+    "causal": true,
+    "dirTokens": [
+      "1",
+      "2"
+    ],
+    "note": "Parallel attention and feed-forward branches. ProGen2-small uses rotary positions and 16 heads. Direction tokens precede the chain.",
+    "repo": "hugohrban/progen2-small",
+    "rev": "43237a0b733c6629226a079266d2985c9fdce9b7",
+    "weights": "model.safetensors",
+    "size": 604604816,
+    "tok": "tokenizer.json",
+    "depth": 12,
+    "width": 1024,
+    "heads": 16,
+    "ff": 4096,
+    "limit": 512,
+    "sha256": {
+      "config.json": "9d738e772e849c2a4fa3a054b56a4e10f6beeb2cfd723bbd01e43ea3ad187af8",
+      "tokenizer.json": "dbb0ba7691906bec8568a10bb8c8a14ea88b236a061308e3ebdf5207a33f50de",
+      "model.safetensors": "12b6d31fa3127e4c68ca488a322980e39cb3e1d406d6362d2d8fe273725bff79"
+    }
+  },
+  "esm35": {
+    "name": "ESM-2 · 35M",
+    "kind": "esm",
+    "note": "An intermediate scale with twice the depth of the 8M model.",
+    "repo": "biohub/esm2_t12_35M_UR50D",
+    "rev": "6fbf070e65b0b7291e7bbcd451118c216cff79d8",
+    "weights": "model.safetensors",
+    "size": 136008798,
+    "tok": "vocab.txt",
+    "sha256": {
+      "config.json": "ae07364efa51e0fa1d81da3fe608f6d948abdbbb69785ba6e1df379a458e58ee",
+      "vocab.txt": "0b82cc0a7c7cf9e567b1e5892d793285b9fbae822c964ca48696f7db44598e03",
+      "model.safetensors": "e35647818e0e064351d4531ed480d225a002567b4b2b93ad3a9246d753150fc0"
+    },
+    "depth": 12,
+    "width": 480,
+    "heads": 20,
+    "ff": 1920,
+    "limit": 512
+  },
+  "esm150": {
+    "name": "ESM-2 · 150M",
+    "kind": "esm",
+    "note": "A 30-layer encoder for studying depth at moderate memory cost.",
+    "repo": "biohub/esm2_t30_150M_UR50D",
+    "rev": "a695f6045e2e32885fa60af20c13cb35398ce30c",
+    "weights": "model.safetensors",
+    "size": 595257706,
+    "tok": "vocab.txt",
+    "sha256": {
+      "config.json": "e512f68ec444d99477703a9806639ca83da3dbc19f6c5fe428d6e5b7460972dc",
+      "vocab.txt": "0b82cc0a7c7cf9e567b1e5892d793285b9fbae822c964ca48696f7db44598e03",
+      "model.safetensors": "c3f1da8aea53bddd32c246c86168c23b9fd72341fb9db9a94436f855f5053566"
+    },
+    "depth": 30,
+    "width": 640,
+    "heads": 20,
+    "ff": 2560,
+    "limit": 512
+  },
+  "esm650": {
+    "name": "ESM-2 · 650M",
+    "kind": "esm",
+    "note": "The largest ESM-2 in this atlas. Compare it with ESM-1b at similar depth.",
+    "repo": "biohub/esm2_t33_650M_UR50D",
+    "rev": "08e4846e537177426273712802403f7ba8261b6c",
+    "weights": "model.safetensors",
+    "size": 2609506392,
+    "tok": "vocab.txt",
+    "sha256": {
+      "config.json": "539095c22efc52a09d6147074ba4ca119f76a890df5901213b2b55f7d2f96b2b",
+      "vocab.txt": "0b82cc0a7c7cf9e567b1e5892d793285b9fbae822c964ca48696f7db44598e03",
+      "model.safetensors": "a08adabb949fa67ad3c14b509d04fd60368b35007b0095e3358f81200c4f4db0"
+    },
+    "depth": 33,
+    "width": 1280,
+    "heads": 20,
+    "ff": 5120,
+    "limit": 512
+  },
+  "esm1b": {
+    "name": "ESM-1b",
+    "kind": "esm",
+    "note": "Earlier masked encoder with learned absolute positions and input normalization.",
+    "repo": "biohub/esm1b_t33_650M_UR50S",
+    "rev": "7b37824baec4d3658e1df7479222a7c79b465b76",
+    "weights": "pytorch_model.bin",
+    "size": 2609617413,
+    "tok": "vocab.txt",
+    "sha256": {
+      "config.json": "e6296f876d44faeb9f4d206386af6db5e834763b14eb9a1c2539a3fb9a43edf5",
+      "vocab.txt": "0b82cc0a7c7cf9e567b1e5892d793285b9fbae822c964ca48696f7db44598e03",
+      "pytorch_model.bin": "ebb8a35768179581f91fc01b93cf78facba2821c3bab1452abb38ef2a7f6e7b1"
+    },
+    "depth": 33,
+    "width": 1280,
+    "heads": 20,
+    "ff": 5120,
+    "limit": 512
+  },
+  "esm1v": {
+    "name": "ESM-1v · 1",
+    "kind": "esm",
+    "note": "First member of the ESM-1v series. Compare its UniRef90 representations with ESM-1b.",
+    "repo": "biohub/esm1v_t33_650M_UR90S_1",
+    "rev": "8bfdb1892536cc77bd0760b9c25ddced2cd0b4c8",
+    "weights": "pytorch_model.bin",
+    "size": 2609603341,
+    "tok": "vocab.txt",
+    "sha256": {
+      "config.json": "6c4b576e2e73ad85fc51a4fa75d4e350532b773e04551307a74643c3fc3c5d59",
+      "vocab.txt": "0b82cc0a7c7cf9e567b1e5892d793285b9fbae822c964ca48696f7db44598e03",
+      "pytorch_model.bin": "b0c673e144ee21c82ae32485ee5010cac2b82acf1db269a7811aa48162eae0c9"
+    },
+    "depth": 33,
+    "width": 1280,
+    "heads": 20,
+    "ff": 5120,
+    "limit": 512
+  },
+  "bert": {
+    "name": "ProtBERT",
+    "kind": "bert",
+    "note": "A protein BERT trained on UniRef100 with absolute positions and post-normalization.",
+    "repo": "Rostlab/prot_bert",
+    "rev": "7a894481acdc12202f0a415dd567f6cfdb698908",
+    "weights": "pytorch_model.bin",
+    "size": 1684058277,
+    "tok": "vocab.txt",
+    "sha256": {
+      "config.json": "44c1e1229d520841e5b29f1dd2292595219061daf0c5f5dacb4f68d1272d69a3",
+      "vocab.txt": "7ea18f4fe3a796c1146f9830d50334a251f368db96bdd0606e78846ca3a30607",
+      "pytorch_model.bin": "6ea3edd26cfefc3111176100ee2a027ed510f9c86b63e5b53a2a050b59f2af9d"
+    },
+    "depth": 30,
+    "width": 1024,
+    "heads": 16,
+    "ff": 4096,
+    "limit": 512
+  },
+  "albert": {
+    "name": "ProtALBERT",
+    "kind": "albert",
+    "note": "Twelve applications of a shared transformer group, with factorized input embeddings.",
+    "repo": "Rostlab/prot_albert",
+    "rev": "2384f5574ea4b85218ae7d5e21d17957105e672e",
+    "weights": "pytorch_model.bin",
+    "size": 897396780,
+    "tok": "spiece.model",
+    "sha256": {
+      "config.json": "4fbbffc69564ee81e3456d04684a55e5e343776c6d33104023572fbb542800c9",
+      "spiece.model": "c2bd947f6400f10d02c65a9ca396e607bf89e076cfd3f9775e9ef053539998d9",
+      "pytorch_model.bin": "5f616acbd5007236453cef55029264af6da30d8f4491a4e5f63641055e53d2b6"
+    },
+    "depth": 12,
+    "width": 4096,
+    "heads": 64,
+    "ff": 16384,
+    "limit": 512
+  },
+  "t5": {
+    "name": "ProtT5-XL",
+    "kind": "t5",
+    "note": "The UniRef50 encoder checkpoint. Relative position biases and a wide feed-forward network.",
+    "repo": "Rostlab/prot_t5_xl_half_uniref50-enc",
+    "rev": "94a6abc029ae13029317b140b7424e012bf8dfbf",
+    "weights": "pytorch_model.bin",
+    "size": 2416373051,
+    "tok": "spiece.model",
+    "sha256": {
+      "config.json": "c93cc8c31433fb062cad1825a9c16cde962a2015c8a3b10cfdc5f76a85128db3",
+      "spiece.model": "74da7b4afcde53faa570114b530c726135bdfcdb813dec3abfb27f9d44db7324",
+      "pytorch_model.bin": "7f51ba885541c7dc569d46b796af57cc7a2ba7945107dced4f19d1b5ec091157"
+    },
+    "depth": 24,
+    "width": 1024,
+    "heads": 32,
+    "ff": 16384,
+    "limit": 512
+  },
+  "ankh": {
+    "name": "Ankh Base",
+    "kind": "ankh",
+    "note": "A deep T5 encoder with a gated feed-forward network. Only the encoder runs here.",
+    "repo": "ElnaggarLab/ankh-base",
+    "rev": "d99cb6b966530dfc2ae96bc69d9255c2a07308b0",
+    "weights": "pytorch_model.bin",
+    "size": 2946066741,
+    "tok": "tokenizer.json",
+    "sha256": {
+      "config.json": "6cc1a8c7056b14591f7b23a7c01a64a3b62be7eab7a898aa306128926a84ce84",
+      "tokenizer.json": "b4533f607d9fd665f2d9d94b0cf71870a6fc2fc2ae7cbd516d0e43a9efb406fd",
+      "pytorch_model.bin": "9b2a886374f0ff4a893f4e7a989deed76bb2458c8998bd5202ea8e97d92ddcc3"
+    },
+    "depth": 48,
+    "width": 768,
+    "heads": 12,
+    "ff": 3072,
+    "limit": 512
+  },
+  "fold": {
+    "name": "ESMFold v1",
+    "kind": "fold",
+    "note": "ESM-2 stem, folding trunk and iterative structure module. Includes PDB, Cα distances and confidence.",
+    "repo": "biohub/esmfold_v1",
+    "rev": "75a3841ee059df2bf4d56688166c8fb459ddd97a",
+    "weights": "pytorch_model.bin",
+    "size": 8442062570,
+    "tok": "vocab.txt",
+    "sha256": {
+      "config.json": "6b98125e2685fef2875499f6bd7c83968a077993ab53f99bf5581113665f7cc6",
+      "vocab.txt": "4c20cc7640bf894d2cdefaa6964ec702fd9b2e7a416abf2a50172d8763f3fc14",
+      "pytorch_model.bin": "2ee07356b125d1e3e57503c204111fd7323347fc4735d41d3caac57c2a78e116"
+    },
+    "depth": 36,
+    "width": 2560,
+    "heads": 40,
+    "ff": 10240,
+    "limit": 250
+  }
+}

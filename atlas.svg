@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#13294d"/>
+      <stop offset="58%" stop-color="#091326"/>
+      <stop offset="100%" stop-color="#050811"/>
+    </radialGradient>
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="helixGrad" x1="25%" y1="100%" x2="75%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="52%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="esmFill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="trkFill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="ipaFill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.14"/>
+    </linearGradient>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Squircle Badge -->
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#bgGlow)" stroke="url(#rimGrad)" stroke-width="2.6"/>
+  <!-- Subtle Atlas Compass Orbit -->
+  <circle cx="64" cy="64" r="45" fill="none" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1.1" stroke-dasharray="3 4"/>
+  <circle cx="64" cy="64" r="34" fill="none" stroke="#34d399" stroke-opacity="0.12" stroke-width="1"/>
+
+  <!-- Non-local Pairwise Contact Arcs -->
+  <path d="M 41 88 Q 18 62 43 39" fill="none" stroke="#38bdf8" stroke-opacity="0.52" stroke-width="1.4" stroke-dasharray="2.5 2.5"/>
+  <path d="M 86 78 Q 108 55 81 33" fill="none" stroke="#fbbf24" stroke-opacity="0.56" stroke-width="1.4" stroke-dasharray="2.5 2.5"/>
+
+  <!-- Back Coils of 3D Folded Protein Ribbon -->
+  <path d="M 52 103 C 34 97, 34 86, 56 81 C 86 75, 92 65, 68 58 C 40 50, 42 39, 66 34 C 84 30, 82 22, 64 19"
+        fill="none" stroke="#1e3a5f" stroke-width="6.5" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- Layer 1: ESM-2 Isometric Plate (Cyan) -->
+  <polygon points="64,77 104,91 64,105 24,91" fill="url(#esmFill)" stroke="#38bdf8" stroke-width="1.9" stroke-linejoin="round"/>
+  <!-- Layer 2: Folding Trunk Isometric Plate (Emerald) -->
+  <polygon points="64,51 108,66 64,81 20,66" fill="url(#trkFill)" stroke="#34d399" stroke-width="2.0" stroke-linejoin="round"/>
+  <!-- Layer 3: IPA Structure Module Plate (Gold) -->
+  <polygon points="64,29 98,41 64,53 30,41" fill="url(#ipaFill)" stroke="#fbbf24" stroke-width="1.9" stroke-linejoin="round"/>
+
+  <!-- Front Luminous Protein Helix Ribbon Threading Through the Atlas -->
+  <path d="M 50 104 C 82 97, 86 84, 52 76 C 28 70, 32 57, 70 50 C 94 45, 90 32, 58 26 C 46 24, 54 19, 67 19"
+        fill="none" stroke="url(#helixGrad)" stroke-width="6.2" stroke-linecap="round" filter="url(#softGlow)"/>
+  <path d="M 50 104 C 82 97, 86 84, 52 76 C 28 70, 32 57, 70 50 C 94 45, 90 32, 58 26 C 46 24, 54 19, 67 19"
+        fill="none" stroke="#ffffff" stroke-opacity="0.72" stroke-width="1.6" stroke-linecap="round"/>
+
+  <!-- Glowing C-alpha Residue Nodes -->
+  <g filter="url(#softGlow)">
+    <circle cx="50" cy="104" r="3.6" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2"/>
+    <circle cx="77" cy="87"  r="4.0" fill="#38bdf8" stroke="#ffffff" stroke-width="1.3"/>
+    <circle cx="42" cy="70"  r="4.2" fill="#34d399" stroke="#ffffff" stroke-width="1.3"/>
+    <circle cx="75" cy="49"  r="4.4" fill="#34d399" stroke="#ffffff" stroke-width="1.3"/>
+    <circle cx="81" cy="36"  r="4.0" fill="#fbbf24" stroke="#ffffff" stroke-width="1.3"/>
+    <circle cx="55" cy="25"  r="3.8" fill="#fbbf24" stroke="#ffffff" stroke-width="1.2"/>
+    <circle cx="67" cy="19"  r="3.4" fill="#fef08a" stroke="#ffffff" stroke-width="1.2"/>
+  </g>
+</svg>

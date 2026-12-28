@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProtPrism: Mechanistic Tracing and Interventional Analysis for Protein Language Models</title><link rel="icon" href="atlas.svg"><link rel="stylesheet" href="style.css">
+<script defer src="atlas.js"></script></head>
+<body>
+<header>
+ <div class="brand"><img alt="" src="atlas.svg"><span>ProtPrism</span><small class="verBadge">12.0</small></div>
+ <nav id="nav" aria-label="Explorer views">
+  <button data-view="trace" id="traceTab" hidden><i data-icon="flow"></i>Trace</button>
+  <button data-view="model" class="selected"><i data-icon="model"></i>Model</button>
+  <button data-view="layer"><i data-icon="stack"></i>Layer</button>
+  <button data-view="flow"><i data-icon="arc"></i>Flow</button>
+  <button data-view="science"><i data-icon="evidence"></i>Evidence</button>
+  <button data-view="matrix"><i data-icon="matrix"></i>Matrices</button>
+  <button data-view="mlp" id="mlpTab" hidden><i data-icon="neurons"></i><span id="mlpTabLabel">MLP</span></button>
+  <button data-view="predict" id="predictTab" hidden><i data-icon="wave"></i>Predict</button>
+  <button data-view="compare" id="compareTab" hidden title="Follow the effect of replacing one residue (C)"><i data-icon="compare"></i>Compare</button>
+  <button data-view="edge" id="edgeTab" hidden><i data-icon="arc"></i>Edge test</button>
+  <button data-view="contacts" id="contactTab" hidden><i data-icon="contact"></i>Contacts</button>
+  <button data-view="params"><i data-icon="bars"></i>Weights</button>
+  <button data-view="fold" id="foldTab" hidden><i data-icon="helix"></i>Structure</button>
+ </nav>
+ <button class="plain" id="navMore" title="All views" aria-label="All views"><i data-icon="list"></i></button>
+ <div class="actions">
+  <button id="snapBtn" title="Save the active chart with provenance (S)"><i data-icon="camera"></i></button>
+  <button id="guideBtn" title="Field guide and shortcuts (?)"><i data-icon="book"></i><span>Guide</span></button>
+  <button id="exportBtn" title="Export measurements"><i data-icon="download"></i></button>
+  <button id="openLoad" class="primary"><i data-icon="cloud"></i>Load model</button>
+ </div>
+</header>
+<main id="workspace">
+ <section id="stage">
+  <div id="heading">
+    <div><button id="modelName" title="Change checkpoint">ProtPrism</button><button id="info" class="plain" title="About this model"><i data-icon="info"></i></button></div>
+    <div id="specs"></div>
+    <div id="contextActions" hidden><button id="inspectBlock">Open block</button><button id="tested" title="Inspect reconstruction errors and provenance"></button></div>
+  </div>
+  <section class="viewPane" id="tracePane" hidden>
+    <div class="line wrap trControls">
+      <div class="line">
+        <label for="trSource">Sender</label><select id="trSource"></select><b id="trTo"></b>
+      </div>
+      <div class="line">
+        <select id="trHead" aria-label="Head scope for projected messages"></select>
+        <select id="trMode" aria-label="Measurement for link widths">
+          <option value="share">Message share</option>
+          <option value="attention">Attention</option>
+          <option value="projection">Signed projection</option>
+        </select>
+        <button id="trSave" title="Save context, logits, vectors and current test">JSON</button>
+        <button id="trHelp" title="Reading the trace">How to read</button>
+      </div>
+    </div>
+    <div id="trWait" role="status" aria-live="polite"></div>
+    <div id="trContent" hidden>
+      <div class="canvasWrap" id="trStreamWrap">
+        <canvas id="trStream" aria-label="Messages from previous-layer tokens to the selected query. Use the sender selector and layer playback controls to explore."></canvas>
+        <canvas id="trPulse" aria-hidden="true"></canvas>
+      </div>
+      <div id="trFoot" class="line wrap footnote">
+        <span id="trLegend"></span>
+        <button id="trMove" class="plain" aria-label="Toggle message animation"></button>
+      </div>
+      <div class="trLower">
+        <div class="line wrap">
+          <b id="trPlotTitle"></b>
+          <div class="switch" id="trPlots">
+            <button data-tplot="lens" class="active">Readout</button>
+            <button data-tplot="effect" id="trEffect" hidden>Effect</button>
+            <button data-tplot="balance">Updates</button>
+            <button data-tplot="vector">Channels</button>
+          </div>
+        </div>
+        <div class="canvasWrap" id="trPlotBox">
+          <canvas id="trPlot" aria-label="Readout by depth, signed block updates or activation channels"></canvas>
+        </div>
+        <div id="trNote" class="footnote"></div>
+      </div>
+    </div>
+  </section>
+  <section id="scene" aria-label="Model or expanded layer">
+    <canvas id="network" tabindex="0" aria-label="Interactive three-dimensional network. Drag to orbit, scroll to zoom, double click a block to expand it."></canvas>
+    <div id="tags"></div>
+    <div id="sceneControls">
+      <div class="switch" id="flowDirSwitch" aria-label="3D inter-layer flow mode">
+        <button data-fdir="in" class="active" title="Strongest projected incoming sources feeding the selected residue">Into site</button>
+        <button data-fdir="out" title="Strongest projected messages from the selected position">From site</button>
+        <button data-fdir="both" title="Bidirectional incoming and outgoing residue flow">Both</button>
+        <button data-fdir="arch" title="Pure architectural schematic">Layout</button>
+      </div>
+      <div class="camGroup" aria-label="Camera presets">
+        <button data-cam="iso" class="active" title="Isometric view">Iso</button>
+        <button data-cam="side" title="Side flow view">Side</button>
+        <button data-cam="front" title="Front plate view">Front</button>
+        <button data-cam="top" title="Top-down view">Top</button>
+      </div>
+    </div>
+    <div id="flowKeyBar"></div>
+    <div id="layerTools" hidden><button id="backModel"><i data-icon="arrowLeft"></i>Model</button><label><input id="alone" type="checkbox" checked> Spread</label></div>
+    <div id="transitionReadout" hidden></div>
+    <div id="linkView" hidden>
+      <div class="line"><div class="line"><i data-icon="arc"></i><b id="arcTitle"></b><span id="strongLink"></span></div>
+       <div class="line"><select id="arcHead" class="bare" aria-label="Choose attention head"></select><button id="fullAttention" class="plain" title="Open attention matrix"><i data-icon="open"></i></button></div></div>
+      <canvas id="arcs" aria-label="Largest attention weights into the selected query, excluding self and special tokens. Select a residue to change the query."></canvas>
+    </div>
+    <div class="sceneFooter"><span id="hint">Drag to orbit &nbsp; · &nbsp; Wheel to zoom &nbsp; · &nbsp; Double-click a layer to open</span>
+      <div class="actions">
+       <button id="motion" title="Toggle animated flow"><i data-icon="wave"></i></button>
+       <button id="zoomOut" title="Zoom out (−)">−</button><button id="zoomIn" title="Zoom in (+)">+</button>
+       <button id="fit" title="Reset camera (R)"><i data-icon="fit"></i></button>
+       <button id="full" title="Full screen (F)"><i data-icon="expand"></i></button>
+      </div>
+    </div>
+  </section>
+  <section class="viewPane" id="flowPane" hidden>
+    <div class="flowGrid">
+      <div class="flowCol">
+        <div class="subCard" id="flowCard">
+          <div class="line wrap">
+            <div class="line"><b id="flowTitle">Inter-layer residue flow</b><small id="flowSub"></small></div>
+            <div class="line">
+              <div class="switch" id="flowModeSwitch">
+                <button data-fmode="direct" class="active">Into site</button>
+                <button data-fmode="rollout">Rollout</button>
+                <button data-fmode="outgoing">From site</button>
+              </div>
+              <button id="saveFlow" title="Export layer flow table">CSV</button>
+            </div>
+          </div>
+          <div class="canvasWrap" id="flowGraphWrap"><canvas id="flowGraph" aria-label="Inter-layer residue information flow diagram"></canvas></div>
+          <div class="line wrap footnote" id="flowLegend"></div>
+        </div>
+        <div class="subCard" id="streamCard">
+          <div class="line wrap">
+            <b id="streamTitle">Residual stream dynamics</b>
+            <div class="switch" id="streamModeSwitch">
+              <button data-smode="residual" class="active">Updates</button>
+              <button data-smode="geometry">Geometry</button>
+              <button data-smode="range">Range</button>
+              <button data-smode="biosep">Classes</button>
+            </div>
+          </div>
+          <div class="canvasWrap" id="streamWrap"><canvas id="streamChart" aria-label="Residual stream update norms, geometry and coupling range"></canvas></div>
+        </div>
+      </div>
+      <div class="subCard" id="embedCard">
+        <div class="line wrap">
+          <b>Shared PCA</b>
+          <div class="line">
+            <select id="embedColor" aria-label="Color embeddings by">
+              <option value="bio">Biochemistry</option>
+              <option value="seq">Model order</option>
+              <option value="rollout">Rollout to site</option>
+              <option value="norm">Hidden L2 norm</option>
+              <option value="kd">Hydropathy</option>
+            </select>
+            <label class="trailToggle" title="Show selected residue trajectory across all layers in 3D PCA space"><input id="pcaTrail" type="checkbox" checked> Trail</label>
+            <button id="embedReset" title="Reset 3D embedding orientation"><i data-icon="reset"></i></button>
+          </div>
+        </div>
+        <div class="canvasWrap" id="embedWrap"><canvas id="embed3d" aria-label="Interactive 3D PCA embedding space. Drag to rotate, click a residue to select."></canvas></div>
+        <div id="embedMeta" class="mono footnote"></div>
+      </div>
+    </div>
+  </section>
+  <section class="viewPane" id="comparePane" hidden>
+   <div class="line wrap compareTools">
+    <div class="line wrap">
+     <label for="cmpSource">Change</label><select id="cmpSource"></select>
+     <label for="cmpLetter">to</label><select id="cmpLetter"></select>
+     <button id="cmpControl" title="Repeat the original input to test the numerical noise floor">No change</button>
+     <span id="cmpReceiver"></span>
+    </div>
+    <div class="line"><button id="cmpSave" disabled>Export JSON</button></div>
+   </div>
+   <div class="context" id="cmpContext"></div>
+   <div id="cmpStatus" role="status" aria-live="polite"></div>
+   <div id="cmpResult" hidden>
+    <div class="line wrap"><b id="cmpMapTitle">Change in hidden state</b><div class="line wrap">
+     <span id="cmpScale"></span><select id="cmpScaleMode" aria-label="Displayed change"><option value="rms">RMS change</option><option value="rel">Relative change</option><option value="message">Message change</option><option value="weights">Weight term</option><option value="values">Value term</option></select>
+    </div></div>
+    <div id="cmpMapBox" class="canvasWrap"><canvas id="cmpMap" aria-label="Changes by residue or sending token. Columns are embedding and successive layers."></canvas></div>
+    <div class="line wrap"><b id="cmpPlotTitle"></b><div class="switch" id="cmpPlots"><button data-cplot="branch" class="active">Branch contributions</button><button data-cplot="lens">Token by depth</button></div></div>
+    <div id="cmpPlotBox" class="canvasWrap"><canvas id="cmpPlot" aria-label="Receiver contributions or readout at successive layers"></canvas></div>
+    <div id="cmpNote" class="footnote"></div>
+   </div>
+  </section>
+  <section id="edgePane" class="viewPane" hidden>
+    <div class="line wrap">
+      <div class="line"><label for="edgeSource">Source</label><select id="edgeSource"></select><b id="edgeDest"></b></div>
+      <div class="line"><select id="edgeHead" aria-label="Heads contributing to this message"></select><select id="edgePatchLetter" aria-label="Counterfactual source residue"><option value="">Zero-ablation</option></select><select id="edgePatchMode" aria-label="Counterfactual patch mode"><option value="value_only">Value-only patch</option><option value="full_row">Full-row patch</option></select><button id="saveEdge">Export JSON</button></div>
+    </div>
+    <div id="edgeContext" class="context"></div>
+    <div class="line wrap"><div class="switch" id="edgeTabs"><button data-result="source" class="active">Incoming sources</button><button data-result="propagate">Downstream Δh</button></div><span id="edgeLegend"></span></div>
+    <div class="canvasWrap" id="edgePlotWrap"><canvas id="edgePlot" aria-label="Mean attention and projected message shares by source. Choose a bar to test that source."></canvas></div>
+    <div id="edgeSummary" class="footnote" aria-live="polite"></div>
+    <div class="line wrap"><b>Change in final probability</b><small>Removed − baseline · percentage points</small>
+       <select id="edgeSupport" aria-label="Probability support for edge test"><option value="aa">20 amino acids</option><option value="all">Full vocabulary</option></select></div>
+    <div class="canvasWrap" id="shiftWrap"><canvas id="shiftPlot" aria-label="Signed change in probability after removing the selected message"></canvas></div>
+    <div class="footnote">Only the selected projected message is subtracted at one query. Other attention weights and the shared bias stay fixed in that block. Later activations are recomputed.</div>
+  </section>
+  <section class="viewPane" id="matrices" hidden>
+    <div class="line"><select id="measure" aria-label="Matrix measurement"></select><select id="head" aria-label="Attention head"></select><button id="pin"><i data-icon="pin"></i>Pin layer</button></div>
+    <div id="matrixAxis"></div>
+    <div id="matrixSlot"><canvas id="heat" aria-label="Pairwise matrix"></canvas></div>
+    <div class="scale"><span id="lo"></span><b id="gradient"></b><span id="hi"></span></div>
+    <div id="cellDetail" class="mono"></div>
+  </section>
+  <section class="viewPane" id="predictPane" hidden>
+   <div class="line wrap">
+    <div class="line wrap">
+     <div class="switch" id="predictViewSwitch"><button data-pview="site" class="active">Site readout</button><button data-pview="dms">Site scan</button></div>
+     <div class="switch" id="taskMode"><button data-task="mask">Masked site</button><button data-task="prefix">Left context</button><button id="switchGPT" title="Open under-1 GB causal protein decoders (ProtGPT3, ProGen2, RITA, MolCrawl)">Next token ↗</button></div>
+    </div>
+    <div class="line">
+     <select id="alphabetMode" aria-label="Probability support"><option value="aa">20 amino acids</option><option value="all">Full vocabulary</option></select>
+     <button id="pinPred" title="Compare 20-amino-acid baseline distributions in matched contexts">Pin readout</button>
+     <button id="saveProbe" title="Save readout data and intervention settings">Export JSON</button>
+     <button id="saveDms" hidden title="Export 20 x L LLR mutational scan as CSV">Export scan CSV</button>
+    </div>
+   </div>
+   <div id="siteReadoutWrap">
+    <div class="context" id="queryContext"></div>
+    <div id="pinnedPredBar" hidden></div>
+    <div id="genStrip" hidden></div>
+    <div id="probeState" role="status"></div>
+    <div id="probBody" hidden>
+     <div class="line wrap"><b id="probTitle"></b><span id="probLegend" class="footnote"></span></div>
+     <div id="probTable"></div>
+     <div class="line wrap" id="trajectoryHeader">
+      <b id="pathTitle"></b>
+      <div class="line">
+       <div class="switch" id="lensModeSwitch">
+        <button data-lmode="curve" class="active">Trajectory</button>
+        <button data-lmode="heatmap">Depth heatmap</button>
+        <button data-lmode="dla">Branch Δ</button>
+        <button data-lmode="temp">Temp curve</button>
+       </div>
+      </div>
+     </div>
+     <canvas id="trajectory" aria-label="Probability by layer or branch logit changes. Click to inspect a layer"></canvas>
+     <div class="footnote" id="pathNote"></div>
+    </div>
+   </div>
+   <div id="dmsWrap" hidden>
+    <div id="dmsEmpty" class="dmsCenter">
+      <h3>Per-site likelihood ratios · 20 × L</h3>
+      <p id="dmsIntro">Compare each amino acid with the observed one at the same site. For causal models, choose between a fast prefix score and an exact full-sequence counterfactual score that includes downstream context.</p>
+      <div class="line wrap"><label for="scanMode">Causal scoring</label><select id="scanMode"><option value="fast_prefix">Fast prefix-only LLR</option><option value="exact_counterfactual">Exact counterfactual Δ log P</option></select></div>
+      <button id="runDmsBtn" class="primary"><i data-icon="wave"></i>Run site scan</button>
+      <div id="dmsStatus" class="footnote" role="status"></div>
+    </div>
+    <div id="dmsBody" hidden>
+      <div class="line wrap"><b id="dmsTitle">Relative log probability</b><span id="dmsReadout" class="mono footnote"></span></div>
+      <div class="canvasWrap" id="dmsGridWrap"><canvas id="dmsGrid" aria-label="20 by L log-likelihood ratio mutational scan heatmap"></canvas></div>
+      <div class="scale"><span>−6 · lower log P</span><b id="dmsGradient"></b><span>+2 · higher log P</span></div>
+      <div class="line wrap"><b>Information relative to uniform · bits</b><small id="dmsSummaryText"></small></div>
+      <div class="canvasWrap" id="dmsProfWrap"><canvas id="dmsProfile" aria-label="Per-residue information relative to a uniform distribution and mean log ratio"></canvas></div>
+    </div>
+   </div>
+  </section>
+  <section class="viewPane" id="neurons" hidden>
+   <div class="line wrap"><b id="mlpMainTitle">MLP activation grid</b><div class="line" id="mlpPickerWrap"><label class="footnote" for="unitPick">Channel</label><input id="unitPick" type="number" step="1" min="1" value="1"><button id="strongUnit">Peak |value|</button></div></div>
+   <div id="unitArea"><canvas id="unitGrid" aria-label="Every MLP activation for the selected residue"></canvas></div>
+   <div class="scale"><span id="negClip"></span><b id="unitGradient"></b><span id="posClip"></span></div>
+   <div class="line wrap"><b id="profileTitle"></b><small id="unitStatus"></small></div>
+   <canvas id="profile" aria-label="One MLP channel across the sequence"></canvas>
+   <div id="unitFoot" class="footnote"></div>
+  </section>
+  <section class="viewPane" id="contacts" hidden>
+   <div class="line wrap"><b id="pairTitle">Residue pairs</b><div class="line wrap"><label for="sep" class="footnote">Min. separation</label><select id="sep"><option value="6">6 residues</option><option value="12">12 residues</option><option value="24">24 residues</option><option value="1">All pairs</option></select><button id="savePairs">Export CSV</button></div></div>
+   <div id="comparison"><div id="pairArea"><canvas id="pairs" aria-label="Select a pair in the contact matrix"></canvas></div>
+   <div id="molArea"><canvas id="molecule" aria-label="Experimental C alpha backbone. Drag to rotate. Click an atom to select a residue."></canvas>
+    <div id="molBar" class="line"><select id="conformer" aria-label="Deposited model"></select><button id="reorient" title="Reset molecule orientation"><i data-icon="reset"></i></button></div></div></div>
+   <div class="line wrap" id="pairLegend"></div>
+   <div id="pairReadout" class="mono"></div>
+   <p class="footnote" id="pairExplain"></p>
+  </section>
+  <section class="viewPane" id="params" hidden>
+    <div class="line"><div><div class="label">Unique loaded parameters</div><div id="count"></div></div><div><div class="label">Weight storage</div><div id="bytes"></div></div>
+       <select id="bits" aria-label="Precision for estimated weight bytes"><option value="0">As loaded</option><option value="32">FP32</option><option value="16">FP16</option><option value="8">8 bit</option><option value="4">4 bit</option></select></div>
+    <div id="tree"></div>
+    <div class="footnote">Area shows the share of unique parameters in the loaded modules. Small groups are selectable in the inspector. Storage excludes runtime memory and quantization overhead.</div>
+    <div class="line"><b id="groupName"></b><input id="weightSearch" type="search" placeholder="Filter tensor names" aria-label="Filter tensor names"></div>
+    <div id="weightTable"></div>
+  </section>
+  <section class="viewPane sciencePane" id="sciencePane" hidden>
+    <div class="scienceHero">
+      <div><div class="label">Scientific evidence layer</div><h2>Mechanistic evidence dashboard</h2><p id="scienceLead">A compact, auditable summary of what this run measured. Select a residue to connect the summary back to the live flow map.</p></div>
+      <div class="scienceActions"><button id="scienceExport" class="primary">Export evidence report</button><button id="scienceGuide">Methods &amp; limits</button></div>
+    </div>
+    <div id="scienceSummary" class="scienceGrid"></div>
+    <div class="scienceGrid scienceMainGrid">
+      <div class="subCard scienceCard"><div class="line wrap"><div><b>Residue evidence profile</b><small id="scienceMetricNote"></small></div><select id="scienceMetric" aria-label="Residue evidence metric"><option value="hub">Projected flow hub score</option><option value="drift">Maximum representation drift</option><option value="norm">Mean hidden-state norm</option><option value="balance">Attention share of updates</option></select></div><div class="canvasWrap scienceCanvas"><canvas id="scienceChart" aria-label="Residue-level evidence profile"></canvas></div><div id="scienceRanks" class="ranks"></div></div>
+      <div class="subCard scienceCard"><b>How to read this evidence</b><div id="scienceMethods"></div></div>
+    </div>
+    <div class="subCard scienceCard scienceFootCard"><div class="line wrap"><b>Reproducibility record</b><span id="scienceFingerprint" class="mono"></span></div><div id="scienceRecord" class="scienceRecord"></div></div>
+  </section>
+ </section>
+ <aside id="inspector">
+    <div class="panelHead"><span><i data-icon="target"></i><b id="inspectTitle">Residue inspector</b></span><button id="hide" title="Hide inspector (I)"><i data-icon="side"></i></button></div>
+    <div id="bodyPanel"></div>
+ </aside>
+ <button id="show" title="Show inspector (I)" hidden><i data-icon="side"></i></button>
+</main>
+<footer>
+ <div id="bioStrip">
+   <div id="landmarks" aria-label="Example residue annotations"></div>
+   <div id="minimapWrap" title="Local mean hydropathy. Top marks show outgoing sums above 35% of the layer maximum. Drag to select a site."><canvas aria-label="Hydropathy and outgoing messages" id="seqMinimap"></canvas></div>
+ </div>
+ <div id="inputRow"><button id="seqBtn" title="Choose an example or paste one sequence"><i data-icon="list"></i><span id="seqName">Sequence</span><i data-icon="chev"></i></button>
+   <div id="residues"></div><span class="mono" id="pos"></span></div>
+ <input id="timeline" type="range" min="0" max="6" value="0" aria-label="Trace position">
+ <div id="transport">
+  <button aria-label="Restart playback" id="restart" title="Restart (Home)"><i data-icon="reset"></i></button><button id="prev" title="Previous"><i data-icon="prev"></i></button>
+  <button aria-label="Play or pause" id="play" title="Play or pause (Space)"><i data-icon="play"></i></button><button id="next" title="Next"><i data-icon="next"></i></button>
+  <select id="speed" class="bare" aria-label="Playback speed"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+  <label class="mode">Step by <select id="by" class="bare"><option value="layer">Layer</option><option value="residue">Residue</option></select></label>
+  <div id="jumpBox"><span class="dot"></span><select id="jump" class="bare" aria-label="Go to layer"></select></div>
+  <button id="source" title="Trace provenance"><i data-icon="wave"></i><span>Local inference</span></button>
+ </div>
+</footer>
+<div id="waiting"><img width="66" height="66" src="atlas.svg" alt=""><h2>ProtPrism 12.0</h2><p id="hello">Connecting to the local engine…</p></div>
+<div id="progress" hidden><div class="line"><b id="phase" role="status"></b><button id="cancel">Cancel</button></div><progress id="meter" max="100"></progress><div id="timing"></div></div>
+<dialog id="load">
+ <div class="dialogHead"><div><div class="label">Model catalog</div><h2>Choose a model and sequence</h2></div><button data-close title="Close">×</button></div>
+ <div class="loadCols">
+   <div id="catalogCol"><div class="switch" id="catFilter"><button data-cf="all" class="active">All</button><button data-cf="causal">Causal · 6</button><button data-cf="enc">Encoders</button><button data-cf="fold">Fold</button></div><div id="catalog"></div></div>
+   <div id="form">
+    <div class="line"><h3 id="choice"></h3><span class="badge" id="size"></span></div>
+    <div id="repo"></div><p id="note"></p>
+    <div class="line"><label for="seq">Sequence · N → C</label><select id="example" aria-label="Example"></select></div>
+    <textarea id="seq" spellcheck="false" maxlength="16000" placeholder="Paste amino acids or a single FASTA entry"></textarea>
+    <div class="line footnote"><span id="alphabet">20 standard residues + X</span><span id="length"></span></div>
+    <div class="line settings"><label>Compute <select id="device"><option value="cpu">CPU</option><option value="cuda">NVIDIA · CUDA 12.8</option></select></label>
+      <label id="dirBox" hidden>Read order <select id="direction"><option value="nc">N → C (Forward · 1)</option><option value="cn">C → N (Reverse · 2)</option></select></label>
+      <label id="recycleBox">Recycles <select id="recycles"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label></div>
+    <div id="resources" class="footnote"></div>
+    <div id="inputError" role="alert"></div>
+    <button class="primary" id="run"><i data-icon="cloud"></i>Load &amp; run</button>
+    <div class="footnote">Pinned weights download once. Your sequence stays local. A few built-in examples also fetch a fixed PDB entry.</div>
+   </div>
+ </div>
+</dialog>
+<dialog id="modal"><div class="dialogHead"><h2 id="modalTitle"></h2><button data-close title="Close">×</button></div><div id="content"></div></dialog>
+<div id="hover" hidden></div><div id="toast" role="status" hidden></div>
+</body></html>
